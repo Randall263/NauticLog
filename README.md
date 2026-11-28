@@ -6,8 +6,8 @@ Aplicación web desarrollada para la gestión de embarcaciones menores y bitáco
 
 1. Clonar el repositorio:
    ```bash
-   git clone (https://github.com/)<tu-usuario>/nauticlog-mongodb.git
-   cd nauticlog-mongodb
+   git clone https://github.com/Randall263/NauticLog.git
+   cd NauticLog
 
 2. Instalar dependencias:
    ```bash
