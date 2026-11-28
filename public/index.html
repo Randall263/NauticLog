@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NauticLog Cloud — Gestión de Flota en MongoDB Atlas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #0f172a;
+        }
+
+        .badge-cloud {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #86efac;
+        }
+
+        .badge-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+            color: #0f172a;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 0 4px;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 5px;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+        }
+
+        button {
+            margin-top: 14px;
+            width: 100%;
+            padding: 10px;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .item {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: #ffffff;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-title {
+            font-weight: bold;
+            font-size: 15px;
+            color: #0f172a;
+        }
+
+        .status {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #475569;
+            margin: 6px 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .actions button {
+            margin-top: 0;
+            padding: 6px 10px;
+            font-size: 12px;
+            width: auto;
+        }
+
+        .btn-warn {
+            background: #d97706;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .btn-sec {
+            background: #475569;
+        }
+
+        .logs {
+            background: #f1f5f9;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        }
+
+        .modal-box h3 {
+            margin: 0 0 12px;
+            font-size: 17px;
+            color: #0f172a;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .modal-message {
+            font-size: 13px;
+            color: #334155;
+            margin: 0 0 14px;
+            line-height: 1.45;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .modal-actions button {
+            margin-top: 0;
+            width: auto;
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-cancel:hover {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>NauticLog Cloud — Bitácora de Embarcaciones</h1>
+                <small style="color:#475569;">Integración NoSQL con MongoDB Atlas | Puerto de Ciudad del Carmen</small>
+            </div>
+            <span id="badgeEstado" class="badge-cloud">● Verificando MongoDB Atlas...</span>
+        </header>
+
+        <div class="grid">
+            <!-- Formulario CREATE -->
+            <div class="card">
+                <h2>Registrar Embarcación</h2>
+                <form id="formEmbarcacion">
+                    <label>Matrícula</label>
+                    <input type="text" id="matricula" placeholder="Ej. CM-04-2026-AR" required />
+                    <label>Nombre de Embarcación</label>
+                    <input type="text" id="nombre" placeholder="Ej. Brisa del Golfo" required />
+                    <label>Tipo de Embarcación</label>
+                    <select id="tipo">
+                        <option value="Lancha de Transporte">Lancha de Transporte</option>
+                        <option value="Remolcador Portuario">Remolcador Portuario</option>
+                        <option value="Abastecedor Ligero">Abastecedor Ligero</option>
+                    </select>
+                    <label>Capitán Asignado</label>
+                    <input type="text" id="capitan" placeholder="Nombre del capitán" required />
+                    <label>Motor Principal</label>
+                    <input type="text" id="motor" placeholder="Ej. Yamaha 250HP" required />
+                    <label>Eslora (metros)</label>
+                    <input type="number" step="0.1" id="eslora" value="12.5" required />
+                    <label>Capacidad de Pasajeros</label>
+                    <input type="number" id="capacidad" value="12" required />
+                    <button type="submit">Guardar en MongoDB Atlas</button>
+                </form>
+            </div>
+
+            <!-- Listado READ / UPDATE / DELETE -->
+            <div class="card">
+                <h2>Flota Registrada en la Nube</h2>
+                <div id="listaEmbarcaciones">Cargando registros desde Atlas...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal personalizado: Bitácora (mantenimiento) -->
+    <div id="modalMantenimiento" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloModalMant">
+        <div class="modal-box">
+            <h3 id="tituloModalMant">Bitácora</h3>
+            <form id="formMantenimiento">
+                <label for="mantDescripcion">Descripción del mantenimiento realizado:</label>
+                <input type="text" id="mantDescripcion" placeholder="Ej. Cambio de aceite y filtros" required />
+                <label for="mantTipo">Tipo de servicio:</label>
+                <select id="mantTipo">
+                    <option value="Preventivo">Preventivo</option>
+                    <option value="Correctivo">Correctivo</option>
+                    <option value="Inspección">Inspección</option>
+                </select>
+                <label for="mantCosto">Costo en MXN:</label>
+                <input type="number" id="mantCosto" min="0" step="0.01" value="2500" required />
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="btnCancelarMant">Cancelar</button>
+                    <button type="submit">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal personalizado: Confirmación / Aviso -->
+    <div id="modalDialogo" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloModalDialogo">
+        <div class="modal-box">
+            <h3 id="tituloModalDialogo">Bitácora</h3>
+            <p id="textoModalDialogo" class="modal-message"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="btnCancelarDialogo">Cancelar</button>
+                <button type="button" id="btnAceptarDialogo">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api/embarcaciones';
+
+        function escaparHtml(valor) {
+            return String(valor ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        async function verificarConexion() {
+            const badge = document.getElementById('badgeEstado');
+            try {
+                const res = await fetch('/api/health');
+                const data = await res.json();
+                if (res.ok && data.connected) {
+                    badge.textContent = `● Conectado a MongoDB Atlas (${data.database})`;
+                    badge.classList.remove('badge-error');
+                    return true;
+                }
+                badge.textContent = '● Sin conexión a MongoDB Atlas';
+                badge.classList.add('badge-error');
+                return false;
+            } catch {
+                badge.textContent = '● Servidor no disponible';
+                badge.classList.add('badge-error');
+                return false;
+            }
+        }
+
+        async function cargarEmbarcaciones() {
+            const contenedor = document.getElementById('listaEmbarcaciones');
+            try {
+                const res = await fetch(API);
+                const data = await res.json();
+
+                if (!res.ok || !Array.isArray(data)) {
+                    const detalle = data?.error || data?.mensaje || `Error HTTP ${res.status}`;
+                    contenedor.innerHTML = `<div class="error-box"><strong>No se pudieron cargar los datos:</strong> ${escaparHtml(detalle)}</div>`;
+                    return;
+                }
+
+                if (!data.length) {
+                    contenedor.innerHTML = '<p style="color:#64748b;font-size:13px;">No hay embarcaciones registradas aún.</p>';
+                    return;
+                }
+
+                contenedor.innerHTML = data.map(e => {
+                    const specs = e.especificaciones || {};
+                    const bitacora = Array.isArray(e.bitacoraMantenimiento) ? e.bitacoraMantenimiento : [];
+                    return `
+        <div class="item">
+          <div class="item-header">
+            <span class="item-title">${escaparHtml(e.nombre)} (${escaparHtml(e.matricula)})</span>
+            <span class="status">${escaparHtml(e.estadoOperativo)}</span>
+          </div>
+          <div class="meta">
+            <strong>Tipo:</strong> ${escaparHtml(e.tipo)} | <strong>Capitán:</strong> ${escaparHtml(e.capitan)}<br/>
+            <strong>Specs:</strong> ${escaparHtml(specs.motor)} · ${escaparHtml(specs.esloraMetros)}m · ${escaparHtml(specs.capacidadPasajeros)} pax
+          </div>
+          <div class="logs">
+            <strong>Bitácora de Mantenimiento (${bitacora.length}):</strong>
+            ${bitacora.length === 0 ? ' Sin servicios registrados.' : bitacora.map(m =>
+                        `<div>• [${escaparHtml(m.fecha)}] <b>${escaparHtml(m.tipoServicio)}:</b> ${escaparHtml(m.descripcion)} ($${escaparHtml(m.costoMXN)} MXN)</div>`
+                    ).join('')}
+          </div>
+          <div class="actions">
+            <button class="btn-sec" onclick="agregarMantenimiento('${escaparHtml(e._id)}')">+ Bitácora</button>
+            <button class="btn-warn" onclick="cambiarEstado('${escaparHtml(e._id)}', '${escaparHtml(e.estadoOperativo)}')">Cambiar Estado</button>
+            <button class="btn-danger" onclick="eliminar('${escaparHtml(e._id)}')">Eliminar</button>
+          </div>
+        </div>
+      `;
+                }).join('');
+            } catch (err) {
+                contenedor.innerHTML = `<div class="error-box"><strong>Error de conexión con el servidor:</strong> Asegúrate de abrir la app desde <code>http://localhost:3000</code> con <code>npm start</code> activo. (${escaparHtml(err.message)})</div>`;
+            }
+        }
+
+        function mostrarAviso(mensaje, titulo = 'Bitácora') {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('modalDialogo');
+                const tituloEl = document.getElementById('tituloModalDialogo');
+                const textoEl = document.getElementById('textoModalDialogo');
+                const btnCancelar = document.getElementById('btnCancelarDialogo');
+                const btnAceptar = document.getElementById('btnAceptarDialogo');
+
+                tituloEl.textContent = titulo;
+                textoEl.textContent = mensaje;
+                btnCancelar.style.display = 'none';
+                btnAceptar.textContent = 'Aceptar';
+                btnAceptar.className = '';
+                overlay.classList.add('active');
+
+                const cerrar = () => {
+                    overlay.classList.remove('active');
+                    btnAceptar.onclick = null;
+                    overlay.onclick = null;
+                    resolve();
+                };
+
+                btnAceptar.onclick = cerrar;
+                overlay.onclick = (e) => { if (e.target === overlay) cerrar(); };
+                btnAceptar.focus();
+            });
+        }
+
+        function mostrarConfirmacion(mensaje, titulo = 'Bitácora') {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('modalDialogo');
+                const tituloEl = document.getElementById('tituloModalDialogo');
+                const textoEl = document.getElementById('textoModalDialogo');
+                const btnCancelar = document.getElementById('btnCancelarDialogo');
+                const btnAceptar = document.getElementById('btnAceptarDialogo');
+
+                tituloEl.textContent = titulo;
+                textoEl.textContent = mensaje;
+                btnCancelar.style.display = 'inline-block';
+                btnAceptar.textContent = 'Eliminar';
+                btnAceptar.className = 'btn-danger';
+                overlay.classList.add('active');
+
+                const cerrar = (resultado) => {
+                    overlay.classList.remove('active');
+                    btnCancelar.onclick = null;
+                    btnAceptar.onclick = null;
+                    overlay.onclick = null;
+                    resolve(resultado);
+                };
+
+                btnCancelar.onclick = () => cerrar(false);
+                btnAceptar.onclick = () => cerrar(true);
+                overlay.onclick = (e) => { if (e.target === overlay) cerrar(false); };
+                btnCancelar.focus();
+            });
+        }
+
+        function abrirModalMantenimiento() {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('modalMantenimiento');
+                const form = document.getElementById('formMantenimiento');
+                const inputDesc = document.getElementById('mantDescripcion');
+                const selectTipo = document.getElementById('mantTipo');
+                const inputCosto = document.getElementById('mantCosto');
+                const btnCancelar = document.getElementById('btnCancelarMant');
+
+                form.reset();
+                inputCosto.value = '2500';
+                overlay.classList.add('active');
+
+                const cerrar = (resultado) => {
+                    overlay.classList.remove('active');
+                    form.onsubmit = null;
+                    btnCancelar.onclick = null;
+                    overlay.onclick = null;
+                    document.removeEventListener('keydown', onKeyDown);
+                    resolve(resultado);
+                };
+
+                const onKeyDown = (e) => {
+                    if (e.key === 'Escape') cerrar(null);
+                };
+
+                document.addEventListener('keydown', onKeyDown);
+                btnCancelar.onclick = () => cerrar(null);
+                overlay.onclick = (e) => { if (e.target === overlay) cerrar(null); };
+                form.onsubmit = (e) => {
+                    e.preventDefault();
+                    const descripcion = inputDesc.value.trim();
+                    if (!descripcion) return;
+                    cerrar({
+                        descripcion,
+                        tipoServicio: selectTipo.value,
+                        costoMXN: Number(inputCosto.value || 0)
+                    });
+                };
+
+                inputDesc.focus();
+            });
+        }
+
+        document.getElementById('formEmbarcacion').addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const payload = {
+                matricula: document.getElementById('matricula').value,
+                nombre: document.getElementById('nombre').value,
+                tipo: document.getElementById('tipo').value,
+                capitan: document.getElementById('capitan').value,
+                especificaciones: {
+                    motor: document.getElementById('motor').value,
+                    esloraMetros: Number(document.getElementById('eslora').value),
+                    capacidadPasajeros: Number(document.getElementById('capacidad').value)
+                }
+            };
+            try {
+                const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (!res.ok) {
+                    await mostrarAviso(`No se pudo registrar: ${data.error || data.mensaje || res.status}`);
+                    return;
+                }
+                ev.target.reset();
+                cargarEmbarcaciones();
+            } catch (err) {
+                await mostrarAviso(`Error de red al guardar: ${err.message}`);
+            }
+        });
+
+        async function agregarMantenimiento(id) {
+            const datos = await abrirModalMantenimiento();
+            if (!datos) return;
+            try {
+                const res = await fetch(`${API}/${id}/mantenimiento`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fecha: new Date().toISOString().split('T')[0],
+                        tipoServicio: datos.tipoServicio,
+                        descripcion: datos.descripcion,
+                        refacciones: ['Kit de servicio estándar'],
+                        costoMXN: datos.costoMXN
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    await mostrarAviso(`No se pudo agregar mantenimiento: ${data.error || data.mensaje || res.status}`);
+                    return;
+                }
+                cargarEmbarcaciones();
+            } catch (err) {
+                await mostrarAviso(`Error de red: ${err.message}`);
+            }
+        }
+
+        async function cambiarEstado(id, actual) {
+            const siguiente = actual === 'Operativa' ? 'En Mantenimiento' : 'Operativa';
+            try {
+                const res = await fetch(`${API}/${id}/estado`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ estadoOperativo: siguiente })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    await mostrarAviso(`No se pudo cambiar estado: ${data.error || data.mensaje || res.status}`);
+                    return;
+                }
+                cargarEmbarcaciones();
+            } catch (err) {
+                await mostrarAviso(`Error de red: ${err.message}`);
+            }
+        }
+
+        async function eliminar(id) {
+            const confirmado = await mostrarConfirmacion('¿Eliminar esta embarcación de MongoDB Atlas?');
+            if (!confirmado) return;
+            try {
+                const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok) {
+                    await mostrarAviso(`No se pudo eliminar: ${data.error || data.mensaje || res.status}`);
+                    return;
+                }
+                cargarEmbarcaciones();
+            } catch (err) {
+                await mostrarAviso(`Error de red: ${err.message}`);
+            }
+        }
+
+        async function iniciar() {
+            await verificarConexion();
+            await cargarEmbarcaciones();
+        }
+
+        iniciar();
+    </script>
+</body>
+
+</html>
