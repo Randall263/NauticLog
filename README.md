@@ -10,9 +10,9 @@ Aplicación web desarrollada para la gestión de embarcaciones menores y bitáco
    cd nauticlog-mongodb
 
 2. Instalar dependencias:
-```bash
- npm install
+   ```bash
+   npm install
 
 3. Ejecutar el servidor:
-```bash
- npm start
+   ```bash
+   npm start
