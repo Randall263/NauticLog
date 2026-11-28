@@ -8,3 +8,11 @@ Aplicación web desarrollada para la gestión de embarcaciones menores y bitáco
    ```bash
    git clone (https://github.com/)<tu-usuario>/nauticlog-mongodb.git
    cd nauticlog-mongodb
+
+2. Instalar dependencias:
+```bash
+ npm install
+
+3. Ejecutar el servidor:
+```bash
+ npm start
